@@ -1,3 +1,12 @@
+import '../global.css';
+
+// Polyfill for process in web environment
+if (typeof process === 'undefined') {
+  (global as any).process = {
+    env: { NODE_ENV: 'development' },
+  };
+}
+
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -13,10 +22,10 @@ export {
   ErrorBoundary,
 } from 'expo-router';
 
-export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
-  initialRouteName: '(tabs)',
-};
+// export const unstable_settings = {
+//   // Ensure that reloading on `/modal` keeps a back button present.
+//   initialRouteName: '(tabs)',
+// };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -45,15 +54,26 @@ export default function RootLayout() {
   return <RootLayoutNav />;
 }
 
+import { CartProvider } from '@/context/CartContext';
+
+// ...
+
 function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
+      <CartProvider>
+        <Stack>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, gestureEnabled: false, headerTitle: 'Home', headerBackTitle: 'Home' }} />
+          <Stack.Screen name="profile/index" options={{ headerShown: false }} />
+          <Stack.Screen name="market/index" options={{ headerShown: false }} />
+          <Stack.Screen name="market/trending" options={{ headerShown: false }} />
+          <Stack.Screen name="monitoring" options={{ headerShown: false, headerBackTitle: 'Monitoring' }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        </Stack>
+      </CartProvider>
     </ThemeProvider>
   );
 }
